@@ -1,0 +1,6 @@
+plan_id,name,monthly_fee,data_gb,minutes
+PLAN-01,Basic,99,5,300
+PLAN-02,Standard,149,15,750
+PLAN-03,Plus,199,30,1500
+PLAN-04,Premium,299,75,3000
+PLAN-05,Unlimited,499,200,10000
