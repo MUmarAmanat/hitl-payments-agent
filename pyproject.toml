@@ -1,0 +1,9 @@
+[project]
+name = "hitl-payments-agent"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "boto3==1.44.21",
+    "python-dotenv==1.2.4",
+    "strands-agents==1.69.0",
+]
