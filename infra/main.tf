@@ -1,0 +1,30 @@
+provider "aws" {
+  region = var.aws_region
+
+  default_tags {
+    tags = {
+      project-name = "hitl-payments"
+    }
+  }
+}
+
+module "storage" {
+  source = "./modules/storage"
+
+  env         = var.env
+  name_prefix = var.name_prefix
+}
+
+module "runtime" {
+  source = "./modules/runtime"
+
+  env                  = var.env
+  name_prefix          = var.name_prefix
+  model_id             = var.model_id
+  artifact_bucket_name = module.storage.artifact_bucket_name
+  artifact_bucket_arn  = module.storage.artifact_bucket_arn
+  artifact_path        = var.artifact_path
+  table_arns           = module.storage.tables_arn
+  approval_threshold   = var.approval_threshold
+  currency             = var.currency
+}
