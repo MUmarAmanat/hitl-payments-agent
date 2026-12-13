@@ -6,7 +6,7 @@ resource "aws_s3_object" "artifact" {
 }
 
 resource "aws_bedrockagentcore_agent_runtime" "agent" {
-  agent_runtime_name = "hitl-payment-agent"
+  agent_runtime_name = "hitl_payment_agent"
   description        = "HITL Payments agent runtime"
   role_arn           = aws_iam_role.runtime.arn
 
