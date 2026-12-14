@@ -53,3 +53,7 @@ crash.log
 .DS_Store
 Thumbs.db
 .idea/
+
+## Terraform tfvars
+*.tfvars
+*.tfvars.json
