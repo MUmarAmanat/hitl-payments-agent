@@ -1,0 +1,7 @@
+model_id           = "BEDROCK_MODEL_ID"
+aws_region         = "us-east-1"
+env                = "dev"
+name_prefix        = "hitl-payments"
+artifact_path      = "../dist/agent.zip"
+approval_threshold = 500
+currency           = "AED"
