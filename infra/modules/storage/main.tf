@@ -29,7 +29,7 @@ resource "aws_dynamodb_table" "customers" {
   hash_key     = "customer_id"
 
   attribute {
-    name = "customer_id "
+    name = "customer_id"
     type = "S"
   }
 
