@@ -57,3 +57,7 @@ Thumbs.db
 ## Terraform tfvars
 *.tfvars
 *.tfvars.json
+
+## Pytohn build for AgentCore
+build/
+dist/
