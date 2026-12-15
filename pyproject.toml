@@ -1,8 +1,9 @@
 [project]
 name = "hitl-payments-agent"
 version = "0.1.0"
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
+    "bedrock-agentcore==1.30.0",
     "boto3==1.44.21",
     "python-dotenv==1.2.4",
     "strands-agents==1.69.0",
