@@ -13,6 +13,7 @@ module "storage" {
 
   env         = var.env
   name_prefix = var.name_prefix
+  aws_region  = var.aws_region
 }
 
 module "runtime" {

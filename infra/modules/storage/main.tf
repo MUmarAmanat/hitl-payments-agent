@@ -83,3 +83,41 @@ resource "aws_dynamodb_table" "transactions" {
   }
 }
 
+resource "terraform_data" "seed_dynamodb" {
+  triggers_replace = {
+    table_names = join(",", [
+      aws_dynamodb_table.customers.name,
+      aws_dynamodb_table.rate_plans.name,
+      aws_dynamodb_table.billing.name,
+      aws_dynamodb_table.transactions.name,
+    ])
+    data_hashes = join(",", [
+      for filename in [
+        "customers.csv",
+        "rate_plans.csv",
+        "billing.csv",
+        "transactions.csv",
+      ] : filesha256("${path.module}/../../../data/${filename}")
+    ])
+  }
+
+  depends_on = [
+    aws_dynamodb_table.customers,
+    aws_dynamodb_table.rate_plans,
+    aws_dynamodb_table.billing,
+    aws_dynamodb_table.transactions,
+  ]
+
+  provisioner "local-exec" {
+    working_dir = "${path.module}/../../.."
+    command     = "uv run python -m scripts.seed_dynamodb"
+
+    environment = {
+      AWS_REGION       = var.aws_region
+      STORAGE_BACKEND  = "dynamodb"
+      DDB_TABLE_PREFIX = var.name_prefix
+      DATA_DIR         = "data"
+    }
+  }
+}
+
