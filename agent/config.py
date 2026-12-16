@@ -73,7 +73,7 @@ def load_config(env_file: str = ".env") -> Settings:
     return Settings(
         env=os.getenv("ENV", "dev"),
         aws_region=os.getenv("AWS_REGION", "us-east-1"),
-        model_id=os.getenv("MODEL_ID", "amazon-ergo"),
+        model_id=os.getenv("MODEL_ID", "amazon.nova-lite-v1:0"),
         approval_threshold=approval_threshold,
         currency=os.getenv("CURRENCY", "AED"),
         storage_backend=storage_backend,
