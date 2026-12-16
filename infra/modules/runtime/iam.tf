@@ -86,9 +86,12 @@ data "aws_iam_policy_document" "runtime_permissions" {
   }
 
   statement {
-    sid       = "ArtifactRead"
-    effect    = "Allow"
-    actions   = ["s3:GetObject"]
+    sid    = "ArtifactRead"
+    effect = "Allow"
+    actions = [
+      "s3:GetObject",
+      "s3:GetObjectVersion",
+    ]
     resources = ["${var.artifact_bucket_arn}/*"]
   }
 }
