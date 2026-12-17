@@ -1,8 +1,35 @@
+locals {
+  project_root = abspath("${path.module}/../../..")
+
+  artifact_source_files = setunion(
+    fileset(local.project_root, "agent/**/*.py"),
+    fileset(local.project_root, "main.py"),
+    fileset(local.project_root, "pyproject.toml"),
+    fileset(local.project_root, "uv.lock"),
+    fileset(local.project_root, "scripts/build_agent_dist.py"),
+  )
+
+  artifact_source_hash = sha256(join("", [
+    for file in sort(local.artifact_source_files) :
+    filesha256("${local.project_root}/${file}")
+  ]))
+}
+
+resource "terraform_data" "agent_artifact_build" {
+  triggers_replace = local.artifact_source_hash
+
+  provisioner "local-exec" {
+    working_dir = local.project_root
+    command     = "uv run python scripts/build_agent_dist.py --project-root . --build-dir build --artifact-path dist/agent.zip"
+  }
+}
+
 resource "aws_s3_object" "artifact" {
-  bucket = var.artifact_bucket_name
-  key    = "agent.zip"
-  source = var.artifact_path
-  etag   = filemd5(var.artifact_path)
+  bucket     = var.artifact_bucket_name
+  key        = "agent.zip"
+  source     = var.artifact_path
+  etag       = md5(local.artifact_source_hash)
+  depends_on = [terraform_data.agent_artifact_build]
 }
 
 resource "aws_bedrockagentcore_agent_runtime" "agent" {
@@ -17,8 +44,9 @@ resource "aws_bedrockagentcore_agent_runtime" "agent" {
 
       code {
         s3 {
-          bucket = var.artifact_bucket_name
-          prefix = aws_s3_object.artifact.key
+          bucket     = var.artifact_bucket_name
+          prefix     = aws_s3_object.artifact.key
+          version_id = aws_s3_object.artifact.version_id
         }
       }
     }
