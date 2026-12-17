@@ -9,6 +9,7 @@ from strands.hooks import (
     AfterModelCallEvent,
     AfterToolCallEvent,
     BeforeInvocationEvent,
+    BeforeToolCallEvent,
     HookRegistry,
 )
 
@@ -108,3 +109,50 @@ class PIIRedactionHook:
         for block in content:
             if "text" in block:
                 block["text"] = redact_text(block["text"])
+
+
+class PaymentApprovalHook:
+    """Intercept payment tool calls before execution.
+
+    Payments at or below the configured threshold proceed automatically.
+    Payments above it are paused and require explicit human approval
+    (human-in-the-loop) before the tool is allowed to run.
+    """
+
+    def __init__(self, threshold: float) -> None:
+        """Store the amount above which approval is required.
+
+        Args:
+            threshold: Float type, maximum payment amount allowed without approval.
+        """
+        self._threshold = threshold
+
+    def register_hooks(self, registry: HookRegistry, **kwargs: Any) -> None:
+        """Register the payment check before tool execution.
+
+        Args:
+            registry: Strands registry used to subscribe to hook events.
+            kwargs: Additional registration options supplied by Strands.
+        """
+        registry.add_callback(BeforeToolCallEvent, self.check_payment)
+
+    def check_payment(self, event: BeforeToolCallEvent) -> None:
+        """Cancel amount-based payments above the approval threshold.
+
+        Args:
+            event: Tool-call event containing the tool name and input arguments.
+        """
+
+        if event.tool_use["name"] not in ["issue_refund", "apply_credit"]:
+            return
+
+        amount = event.tool_use["input"].get("amount")
+        if not isinstance(amount, (int, float)):
+            return
+
+        if amount > self._threshold:
+            event.cancel_tool = (
+                f"Payment amount {amount} exceeds the approval threshold of "
+                f"{self._threshold}. Human approval is required. "
+                "The payment was not executed; do not retry it."
+            )

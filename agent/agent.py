@@ -6,7 +6,7 @@ from strands import Agent
 from strands.models import BedrockModel
 
 from agent.config import Settings, load_config
-from agent.hooks import PIIRedactionHook
+from agent.hooks import PaymentApprovalHook, PIIRedactionHook
 from agent.stores import PaymentStore, get_store
 from agent.tools import PaymentTools
 
@@ -51,7 +51,10 @@ def create_agent(settings: Settings, store: PaymentStore) -> Agent:
             payment_tools.change_plan,
         ],
         system_prompt=SYSTEM_PROMPT.format(currency=settings.currency),
-        hooks=[PIIRedactionHook()],
+        hooks=[
+            PIIRedactionHook(),
+            PaymentApprovalHook(settings.approval_threshold),
+        ],
     )
 
 
