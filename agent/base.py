@@ -1,0 +1,44 @@
+"""Storage contract for human payment-approval requests."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from typing import Any
+
+ApprovalRecord = dict[str, Any]
+
+
+class ApprovalStore(ABC):
+    """Define the storage operations required for payment approvals."""
+
+    @abstractmethod
+    def create_request(
+        self,
+        customer_id: str,
+        tool_name: str,
+        tool_input: dict[str, Any],
+        amount: float,
+    ) -> ApprovalRecord:
+        """Create and return a pending approval request."""
+        ...
+
+    @abstractmethod
+    def get_request(self, request_id: str) -> ApprovalRecord | None:
+        """Return one approval request, or None if it does not exist."""
+        ...
+
+    @abstractmethod
+    def list_pending_requests(self) -> list[ApprovalRecord]:
+        """Return all approval requests waiting for a decision."""
+        ...
+
+    @abstractmethod
+    def record_decision(
+        self,
+        request_id: str,
+        decision: str,
+        approver: str,
+        reason: str | None = None,
+    ) -> ApprovalRecord | None:
+        """Record an approval or rejection and return the updated request."""
+        ...
