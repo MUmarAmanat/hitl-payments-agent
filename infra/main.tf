@@ -29,3 +29,13 @@ module "runtime" {
   approval_threshold   = var.approval_threshold
   currency             = var.currency
 }
+
+module "demo_user" {
+  source = "./modules/demo_user"
+
+  env                        = var.env
+  name_prefix                = var.name_prefix
+  runtime_arn                = module.runtime.runtime_arn
+  endpoint_arn               = module.runtime.endpoint_arn
+  finance_requests_table_arn = module.storage.tables_arn["finance_requests"]
+}

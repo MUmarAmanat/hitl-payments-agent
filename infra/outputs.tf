@@ -32,3 +32,8 @@ output "endpoint_arn" {
   description = "ARN of the agent runtime endpoint."
   value       = module.runtime.endpoint_arn
 }
+
+output "demo_user_name" {
+  description = "Name of the demo IAM user for the local Streamlit app."
+  value       = module.demo_user.user_name
+}
