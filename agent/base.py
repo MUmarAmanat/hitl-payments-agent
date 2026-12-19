@@ -42,3 +42,22 @@ class ApprovalStore(ABC):
     ) -> ApprovalRecord | None:
         """Record an approval or rejection and return the updated request."""
         ...
+
+    @abstractmethod
+    def record_execution(
+        self,
+        request_id: str,
+        status: str,
+        transaction_id: str | None = None,
+        result: dict[str, Any] | None = None,
+        error: str | None = None,
+    ) -> ApprovalRecord | None:
+        """Record the payment execution outcome.
+
+        Args:
+            request_id: Request whose approved payment was executed.
+            status: Final execution status, either ``EXECUTED`` or ``FAILED``.
+            transaction_id: Financial transaction ID, when one was created.
+            result: Stored tool result for a successful execution.
+        """
+        ...
