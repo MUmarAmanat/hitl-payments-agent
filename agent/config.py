@@ -30,6 +30,7 @@ class Settings:
     ddb_rate_plans_table: str
     ddb_billing_table: str
     ddb_transactions_table: str
+    ddb_finance_requests_table: str
 
 
 def load_config(env_file: str = ".env") -> Settings:
@@ -84,10 +85,11 @@ def load_config(env_file: str = ".env") -> Settings:
         ddb_rate_plans_table=os.getenv(
             "DDB_RATE_PLANS_TABLE", f"{table_prefix}-rate-plans"
         ),
-        ddb_billing_table=os.getenv(
-            "DDB_BILLING_TABLE", f"{table_prefix}-billing"
-        ),
+        ddb_billing_table=os.getenv("DDB_BILLING_TABLE", f"{table_prefix}-billing"),
         ddb_transactions_table=os.getenv(
             "DDB_TRANSACTIONS_TABLE", f"{table_prefix}-transactions"
+        ),
+        ddb_finance_requests_table=os.getenv(
+            "DDB_FINANCE_REQUESTS_TABLE", f"{table_prefix}-finance-requests"
         ),
     )
