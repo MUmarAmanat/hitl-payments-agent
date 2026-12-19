@@ -83,6 +83,19 @@ resource "aws_dynamodb_table" "transactions" {
   }
 }
 
+resource "aws_dynamodb_table" "finance_requests" {
+  name         = "${var.name_prefix}-finance-requests"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "request_id"
+  attribute {
+    name = "request_id"
+    type = "S"
+  }
+  tags = {
+    Env = var.env
+  }
+}
+
 resource "terraform_data" "seed_dynamodb" {
   triggers_replace = {
     table_names = join(",", [
