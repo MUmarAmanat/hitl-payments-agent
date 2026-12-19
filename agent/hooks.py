@@ -13,6 +13,8 @@ from strands.hooks import (
     HookRegistry,
 )
 
+from agent.base import ApprovalStore
+
 EMAIL_PATTERN = re.compile(
     r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
     re.IGNORECASE,
@@ -119,13 +121,19 @@ class PaymentApprovalHook:
     (human-in-the-loop) before the tool is allowed to run.
     """
 
-    def __init__(self, threshold: float) -> None:
-        """Store the amount above which approval is required.
+    def __init__(
+        self,
+        threshold: float,
+        approval_store: ApprovalStore,
+    ) -> None:
+        """Store the payment threshold and approval request store.
 
         Args:
-            threshold: Float type, maximum payment amount allowed without approval.
+            threshold: Maximum payment amount allowed without approval.
+            approval_store: Storage used to create durable approval requests.
         """
         self._threshold = threshold
+        self._approval_store = approval_store
 
     def register_hooks(self, registry: HookRegistry, **kwargs: Any) -> None:
         """Register the payment check before tool execution.
@@ -137,22 +145,47 @@ class PaymentApprovalHook:
         registry.add_callback(BeforeToolCallEvent, self.check_payment)
 
     def check_payment(self, event: BeforeToolCallEvent) -> None:
-        """Cancel amount-based payments above the approval threshold.
+        """Create a pending request for payments above the threshold.
 
         Args:
-            event: Tool-call event containing the tool name and input arguments.
+            event: Tool-call event containing the tool name, input arguments,
+                and invocation state.
         """
-
-        if event.tool_use["name"] not in ["issue_refund", "apply_credit"]:
+        tool_name = event.tool_use["name"]
+        if tool_name not in ["issue_refund", "apply_credit"]:
             return
 
-        amount = event.tool_use["input"].get("amount")
+        tool_input = event.tool_use["input"]
+        amount = tool_input.get("amount")
         if not isinstance(amount, (int, float)):
             return
 
-        if amount > self._threshold:
+        if amount <= self._threshold:
+            return
+
+        customer_id = tool_input.get("customer_id")
+        if not isinstance(customer_id, str) or not customer_id:
             event.cancel_tool = (
-                f"Payment amount {amount} exceeds the approval threshold of "
-                f"{self._threshold}. Human approval is required. "
-                "The payment was not executed; do not retry it."
+                "The payment cannot be submitted for approval without "
+                "a valid customer_id."
             )
+            return
+
+        request = self._approval_store.create_request(
+            customer_id=customer_id,
+            tool_name=tool_name,
+            tool_input=dict(tool_input),
+            amount=float(amount),
+        )
+        event.invocation_state["pending_approval"] = {
+            "request_id": request["request_id"],
+            "status": request["status"],
+            "amount": request["amount"],
+            "currency": request["currency"],
+        }
+        event.cancel_tool = (
+            f"Payment amount {amount} exceeds the approval threshold of "
+            f"{self._threshold}. Approval request "
+            f"{request['request_id']} is pending. "
+            "The payment was not executed; do not retry it."
+        )

@@ -5,6 +5,8 @@ from __future__ import annotations
 from strands import Agent
 from strands.models import BedrockModel
 
+from agent.approval_store import DynamoDBApprovalStore
+from agent.base import ApprovalStore
 from agent.config import Settings, load_config
 from agent.hooks import PaymentApprovalHook, PIIRedactionHook
 from agent.stores import PaymentStore, get_store
@@ -27,7 +29,9 @@ Rules:
 """
 
 
-def create_agent(settings: Settings, store: PaymentStore) -> Agent:
+def create_agent(
+    settings: Settings, store: PaymentStore, approval_store: ApprovalStore
+) -> Agent:
     """Build the Strands agent with a Bedrock model and payment tools.
 
     Args:
@@ -35,6 +39,8 @@ def create_agent(settings: Settings, store: PaymentStore) -> Agent:
             region, and currency.
         store: Payment data backend, either LocalCSVStore or
             DynamoDBStore.
+        approval_store: Durable storage for above-threshold payment requests.
+
     """
     model = BedrockModel(model_id=settings.model_id, region_name=settings.aws_region)
 
@@ -53,7 +59,10 @@ def create_agent(settings: Settings, store: PaymentStore) -> Agent:
         system_prompt=SYSTEM_PROMPT.format(currency=settings.currency),
         hooks=[
             PIIRedactionHook(),
-            PaymentApprovalHook(settings.approval_threshold),
+            PaymentApprovalHook(
+                settings.approval_threshold,
+                approval_store,
+            ),
         ],
     )
 
@@ -61,7 +70,8 @@ def create_agent(settings: Settings, store: PaymentStore) -> Agent:
 def main() -> None:
     """Build the agent offline and print its wiring for verification."""
     settings = load_config()
-    agent = create_agent(settings, get_store(settings))
+    approval_store = DynamoDBApprovalStore(settings)
+    agent = create_agent(settings, get_store(settings), approval_store)
     print(f"[INFO] Model: {settings.model_id} ({settings.aws_region})")
     print(f"[INFO] Tools: {', '.join(sorted(agent.tool_names))}")
 
