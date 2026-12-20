@@ -61,3 +61,15 @@ class ApprovalStore(ABC):
             result: Stored tool result for a successful execution.
         """
         ...
+
+    @abstractmethod
+    def claim_execution(self, request_id: str) -> ApprovalRecord | None:
+        """Move an approved request to EXECUTING so only one caller runs it.
+
+        Args:
+            request_id: Request to claim for execution.
+
+        Returns:
+            The updated request, or None if it was not APPROVED.
+        """
+        ...
