@@ -1,12 +1,13 @@
 data "aws_iam_policy_document" "demo_user" {
   # Chat tab: invoke only this runtime through its named endpoint.
+  # Chat tab: invoke only this runtime through its DEFAULT endpoint (latest version).
   statement {
     sid     = "InvokeAgentRuntime"
     effect  = "Allow"
     actions = ["bedrock-agentcore:InvokeAgentRuntime"]
     resources = [
       var.runtime_arn,
-      var.endpoint_arn,
+      "${var.runtime_arn}/runtime-endpoint/DEFAULT",
     ]
   }
 

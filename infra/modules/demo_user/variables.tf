@@ -13,11 +13,6 @@ variable "runtime_arn" {
   type        = string
 }
 
-variable "endpoint_arn" {
-  description = "The ARN of the endpoint for the demo user"
-  type        = string
-}
-
 variable "finance_requests_table_arn" {
   description = "The ARN of the finance requests table for the demo user"
   type        = string

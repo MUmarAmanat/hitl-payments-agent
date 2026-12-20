@@ -28,7 +28,7 @@ resource "aws_s3_object" "artifact" {
   bucket     = var.artifact_bucket_name
   key        = "agent.zip"
   source     = var.artifact_path
-  etag       = md5(local.artifact_source_hash)
+  source_hash = local.artifact_source_hash
   depends_on = [terraform_data.agent_artifact_build]
 }
 
