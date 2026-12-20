@@ -175,6 +175,38 @@ class DynamoDBApprovalStore(ApprovalStore):
 
         return _from_dynamodb(response["Attributes"])
 
+    def claim_execution(self, request_id: str) -> ApprovalRecord | None:
+        """Claim an approved request for execution.
+
+        A conditional update moves the status from APPROVED to EXECUTING,
+        so two callers cannot execute the same payment twice.
+
+        Args:
+            request_id: Unique finance request identifier.
+
+        Returns:
+            The updated request, or None if it was not approved.
+        """
+        try:
+            response = self._table.update_item(
+                Key={"request_id": request_id},
+                UpdateExpression="SET #status = :status, updated_at = :updated_at",
+                ConditionExpression=Attr("status").eq("APPROVED"),
+                ExpressionAttributeNames={"#status": "status"},
+                ExpressionAttributeValues={
+                    ":status": "EXECUTING",
+                    ":updated_at": _utc_timestamp(),
+                },
+                ReturnValues="ALL_NEW",
+            )
+        except ClientError as exc:
+            error_code = exc.response.get("Error", {}).get("Code")
+            if error_code == "ConditionalCheckFailedException":
+                return None
+            raise
+
+        return _from_dynamodb(response["Attributes"])
+
     def record_execution(
         self,
         request_id: str,
@@ -194,7 +226,7 @@ class DynamoDBApprovalStore(ApprovalStore):
             
 
         Returns:
-            The updated request, or None if it was not approved.
+            The updated request, or None if it was not executing.
 
         Raises:
             ValueError: If the execution status is not supported.
@@ -224,7 +256,7 @@ class DynamoDBApprovalStore(ApprovalStore):
                     "executed_at = :executed_at, "
                     "updated_at = :updated_at"
                 ),
-                ConditionExpression=Attr("status").eq("APPROVED"),
+                ConditionExpression=Attr("status").eq("EXECUTING"),
                 ExpressionAttributeNames={"#status": "status"},
                 ExpressionAttributeValues=values,
                 ReturnValues="ALL_NEW",
