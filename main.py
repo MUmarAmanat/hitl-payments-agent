@@ -35,14 +35,10 @@ def agent_invocation(payload: dict, context: object) -> dict:
     """
     approval_request_id = payload.get("approval_request_id")
     if approval_request_id is not None:
-        if (
-            not isinstance(approval_request_id, str)
-            or not approval_request_id.strip()
-        ):
+        if not isinstance(approval_request_id, str) or not approval_request_id.strip():
             return {
                 "error": (
-                    "Invalid input: 'approval_request_id' must be "
-                    "a non-empty string"
+                    "Invalid input: 'approval_request_id' must be a non-empty string"
                 )
             }
         return approval_service.execute_request(approval_request_id.strip())
@@ -58,7 +54,6 @@ def agent_invocation(payload: dict, context: object) -> dict:
     if pending_approval is not None:
         response["pending_approval"] = pending_approval
     return response
-
 
 
 if __name__ == "__main__":

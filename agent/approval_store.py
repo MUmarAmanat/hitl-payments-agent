@@ -223,7 +223,7 @@ class DynamoDBApprovalStore(ApprovalStore):
             transaction_id: Financial transaction ID, when one was created.
             result: Payment tool result for a successful execution.
             error: Error details for a failed execution.
-            
+
 
         Returns:
             The updated request, or None if it was not executing.

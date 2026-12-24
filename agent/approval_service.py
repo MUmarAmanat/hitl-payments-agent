@@ -58,7 +58,7 @@ class ApprovalService:
         try:
             tool = getattr(self._payment_tools, tool_name)
             result = tool(**request["tool_input"])
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             # Any failure must end in FAILED so the request never stays EXECUTING.
             return self._finish(request_id, status="FAILED", error=str(exc))
 
