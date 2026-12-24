@@ -8,3 +8,8 @@ dependencies = [
     "python-dotenv==1.2.4",
     "strands-agents==1.69.0",
 ]
+
+[dependency-groups]
+dev = [
+    "streamlit>=1.69.0",
+]
